@@ -216,6 +216,10 @@
       gap: 6px;
     }
 
+    .textarea-wrapper[hidden] {
+      display: none;
+    }
+
     .textarea-header {
       display: flex;
       align-items: center;
@@ -226,6 +230,12 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--text-sub);
+    }
+
+    .optional-tag {
+      margin-left: 4px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.35);
     }
 
     .char-count {
@@ -712,11 +722,12 @@
         </div>
 
         <!-- Optional Text Box -->
-        <div class="textarea-wrapper">
+        <div class="textarea-wrapper"
+          id="textarea-wrapper"
+          hidden>
           <div class="textarea-header">
             <label for="feedback-text"
-              class="textarea-label"
-              id="textarea-label">Anything specific I can improve? (Optional)</label>
+              class="textarea-label"><span id="textarea-label"></span> <span class="optional-tag">optional</span></label>
             <span id="char-count"
               class="char-count"
               aria-live="polite"
@@ -733,7 +744,7 @@
           data-config-url="https://yt-comment-kit-uninstall-feedback.nadirabbas.workers.dev/config"
           hidden>
           <span class="textarea-label"
-            id="screenshot-label">Screenshot (Optional)</span>
+            id="screenshot-label">Screenshot <span class="optional-tag">optional</span></span>
           <div class="dropzone"
             id="screenshot-dropzone"
             role="button"
@@ -827,45 +838,22 @@
       const form = document.getElementById('survey-form');
       const successView = document.getElementById('success-view');
       const feedbackInput = document.getElementById('feedback-text');
+      const textareaWrapper = document.getElementById('textarea-wrapper');
       const textareaLabel = document.getElementById('textarea-label');
       const charCount = document.getElementById('char-count');
       const optionsGrid = document.getElementById('options-grid');
 
       let selectedReason = null;
 
-      const REASON_PROMPTS = {
-        missing_feature: {
-          label: 'Which feature was missing? (Optional)',
-          placeholder: 'What feature did you wish YCK had?'
-        },
-        didnt_work: {
-          label: 'What didn\'t work correctly? (Optional)',
-          placeholder: 'Tell me what failed to load or work properly...'
-        },
-        bugs: {
-          label: 'What bug or glitch did you run into? (Optional)',
-          placeholder: 'Describe what broke or didn\'t work as expected so I can fix it...'
-        },
-        performance: {
-          label: 'What performance issue did you experience? (Optional)',
-          placeholder: 'Tell me how YCK slowed down YouTube or felt laggy...'
-        },
-        hard_to_use: {
-          label: 'What was confusing or hard to use? (Optional)',
-          placeholder: 'Tell me what was confusing or which part felt overwhelming...'
-        },
-        found_alternative: {
-          label: 'Which alternative are you switching to? (Optional)',
-          placeholder: 'What tool or extension are you using instead, and what does it do better?'
-        },
-        temporary_test: {
-          label: 'Any feedback before you go? (Optional)',
-          placeholder: 'What would make YCK worth keeping for you in the future?'
-        },
-        other: {
-          label: 'Can you share more details? (Optional)',
-          placeholder: 'Tell me a bit more about why you\'re uninstalling YCK...'
-        }
+      const REASON_LABELS = {
+        missing_feature: 'Which feature?',
+        didnt_work: 'What didn\'t work?',
+        bugs: 'What went wrong?',
+        performance: 'What was slow?',
+        hard_to_use: 'What was confusing?',
+        found_alternative: 'Which one?',
+        temporary_test: 'Any feedback?',
+        other: 'Tell me more'
       };
 
       // Disguised telemetry session storage key
@@ -925,11 +913,9 @@
         selectedReason = card.dataset.value;
         document.dispatchEvent(new CustomEvent('yck:reason', { detail: selectedReason }));
 
-        // Dynamic label & placeholder updates based on selected reason
-        const promptInfo = REASON_PROMPTS[selectedReason];
-        if (promptInfo) {
-          if (textareaLabel) textareaLabel.textContent = promptInfo.label;
-        }
+        // Reveal the textarea, labelled for the selected reason
+        textareaLabel.textContent = REASON_LABELS[selectedReason];
+        textareaWrapper.hidden = false;
 
         // Activate submit button
         const overLimit = feedbackInput.value.length > 10000;
