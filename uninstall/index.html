@@ -31,6 +31,8 @@
       --accent-glow: rgba(59, 130, 246, 0.18);
       --border: rgba(255, 255, 255, 0.08);
       --border-hover: rgba(255, 255, 255, 0.2);
+      --danger: #ef4444;
+      --warning: #eab308;
     }
 
     * {
@@ -234,7 +236,12 @@
     }
 
     .char-count.near-limit {
-      color: var(--accent);
+      color: var(--warning);
+    }
+
+    .char-count.over-limit {
+      color: var(--danger);
+      font-weight: 700;
     }
 
     textarea {
@@ -259,6 +266,135 @@
 
     textarea::placeholder {
       color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Optional screenshot upload */
+    .screenshot-wrapper {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .screenshot-wrapper[hidden],
+    .screenshot-wrapper [hidden] {
+      display: none;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border-hover);
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .dropzone:focus-visible {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .dropzone-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .screenshot-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+    }
+
+    .screenshot-thumb {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.3);
+      flex-shrink: 0;
+    }
+
+    .screenshot-info {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      color: var(--text-sub);
+      word-break: break-all;
+    }
+
+    .screenshot-remove {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .screenshot-remove:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .screenshot-remove:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .screenshot-pii {
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text-sub);
+    }
+
+    .screenshot-notice {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .screenshot-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .screenshot-error-text {
+      flex: 1;
+    }
+
+    .screenshot-error-dismiss {
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* Submit Button & Spinner */
@@ -580,15 +716,65 @@
           <div class="textarea-header">
             <label for="feedback-text"
               class="textarea-label"
-              id="textarea-label">Anything specific I can improve? (Optional — helps me improve YCK)</label>
+              id="textarea-label">Anything specific I can improve? (Optional)</label>
             <span id="char-count"
-              class="char-count">0/500</span>
+              class="char-count"
+              aria-live="polite"
+              hidden>0/10000</span>
           </div>
           <textarea id="feedback-text"
             name="feedback"
-            rows="3"
-            maxlength="500"
-            placeholder="Don't hold back—tell me what disappointed you or what I could do better..."></textarea>
+            rows="3"></textarea>
+        </div>
+
+        <!-- Optional screenshot (hidden until screenshot-ui.js loads and a suitable reason is picked) -->
+        <div class="screenshot-wrapper"
+          id="screenshot-wrapper"
+          data-config-url="https://yt-comment-kit-uninstall-feedback.nadirabbas.workers.dev/config"
+          hidden>
+          <span class="textarea-label"
+            id="screenshot-label">Screenshot (Optional)</span>
+          <div class="dropzone"
+            id="screenshot-dropzone"
+            role="button"
+            tabindex="0"
+            aria-labelledby="screenshot-label">
+            <div class="dropzone-title">Click, drop or paste an image</div>
+          </div>
+          <input type="file"
+            id="screenshot-input"
+            accept="image/png,image/jpeg,image/webp"
+            hidden />
+          <div class="screenshot-preview"
+            id="screenshot-preview"
+            hidden>
+            <img class="screenshot-thumb"
+              id="screenshot-thumb"
+              alt="Screenshot preview" />
+            <span class="screenshot-info"
+              id="screenshot-info"></span>
+            <button type="button"
+              class="screenshot-remove"
+              id="screenshot-remove"
+              aria-label="Remove screenshot">✕ Remove screenshot</button>
+          </div>
+          <p class="screenshot-pii">
+            Please make sure your screenshot doesn't contain personal information.
+          </p>
+          <p class="screenshot-notice"
+            id="screenshot-notice"
+            role="status"
+            hidden></p>
+          <div class="screenshot-error"
+            id="screenshot-error"
+            role="alert"
+            hidden>
+            <span class="screenshot-error-text"
+              id="screenshot-error-text"></span>
+            <button type="button"
+              class="screenshot-error-dismiss"
+              id="screenshot-error-dismiss">Continue without screenshot</button>
+          </div>
         </div>
 
         <!-- Submit Button -->
@@ -632,6 +818,8 @@
     </div>
   </div>
 
+  <script type="module" src="screenshot-ui.js"></script>
+
   <script>
     (function () {
       const cards = document.querySelectorAll('.option-card');
@@ -647,35 +835,35 @@
 
       const REASON_PROMPTS = {
         missing_feature: {
-          label: 'Which feature was missing? (Optional — helps me improve YCK)',
+          label: 'Which feature was missing? (Optional)',
           placeholder: 'What feature did you wish YCK had?'
         },
         didnt_work: {
-          label: 'What didn\'t work correctly? (Optional — helps me fix it)',
+          label: 'What didn\'t work correctly? (Optional)',
           placeholder: 'Tell me what failed to load or work properly...'
         },
         bugs: {
-          label: 'What bug or glitch did you run into? (Optional — helps me fix it)',
+          label: 'What bug or glitch did you run into? (Optional)',
           placeholder: 'Describe what broke or didn\'t work as expected so I can fix it...'
         },
         performance: {
-          label: 'What performance issue did you experience? (Optional — helps me optimize YCK)',
+          label: 'What performance issue did you experience? (Optional)',
           placeholder: 'Tell me how YCK slowed down YouTube or felt laggy...'
         },
         hard_to_use: {
-          label: 'What was confusing or hard to use? (Optional — helps me improve YCK)',
+          label: 'What was confusing or hard to use? (Optional)',
           placeholder: 'Tell me what was confusing or which part felt overwhelming...'
         },
         found_alternative: {
-          label: 'Which alternative are you switching to? (Optional — helps me improve YCK)',
+          label: 'Which alternative are you switching to? (Optional)',
           placeholder: 'What tool or extension are you using instead, and what does it do better?'
         },
         temporary_test: {
-          label: 'Any feedback before you go? (Optional — helps me improve YCK)',
+          label: 'Any feedback before you go? (Optional)',
           placeholder: 'What would make YCK worth keeping for you in the future?'
         },
         other: {
-          label: 'Can you share more details? (Optional — helps me improve YCK)',
+          label: 'Can you share more details? (Optional)',
           placeholder: 'Tell me a bit more about why you\'re uninstalling YCK...'
         }
       };
@@ -711,11 +899,17 @@
       // Character count listener for 500 max limit
       feedbackInput.addEventListener('input', () => {
         const len = feedbackInput.value.length;
-        charCount.textContent = `${len}/500`;
-        if (len >= 450) {
-          charCount.classList.add('near-limit');
-        } else {
-          charCount.classList.remove('near-limit');
+        charCount.textContent = `${len}/10000`;
+        const over = len > 10000;
+        const near = len >= 9000 && !over;
+        // Only visible when close to or over the limit: yellow when close, red when over
+        charCount.hidden = !(near || over);
+        charCount.classList.toggle('near-limit', near);
+        charCount.classList.toggle('over-limit', over);
+        // Over the limit blocks submitting until the text is shortened
+        if (selectedReason) {
+          submitBtn.disabled = over;
+          submitBtn.classList.toggle('active', !over);
         }
       });
 
@@ -729,17 +923,18 @@
         card.classList.add('selected');
         card.setAttribute('aria-checked', 'true');
         selectedReason = card.dataset.value;
+        document.dispatchEvent(new CustomEvent('yck:reason', { detail: selectedReason }));
 
         // Dynamic label & placeholder updates based on selected reason
         const promptInfo = REASON_PROMPTS[selectedReason];
         if (promptInfo) {
           if (textareaLabel) textareaLabel.textContent = promptInfo.label;
-          if (feedbackInput) feedbackInput.placeholder = promptInfo.placeholder;
         }
 
         // Activate submit button
-        submitBtn.disabled = false;
-        submitBtn.classList.add('active');
+        const overLimit = feedbackInput.value.length > 10000;
+        submitBtn.disabled = overLimit;
+        submitBtn.classList.toggle('active', !overLimit);
 
         // Automatically focus feedback textarea for all selected reasons
         feedbackInput.focus();
@@ -759,12 +954,20 @@
         e.preventDefault();
 
         // Validation check
+        if (feedbackInput.value.length > 10000) return;
         if (!selectedReason) {
           optionsGrid.classList.add('has-error');
           return;
         }
 
+        // Optional screenshot: wait for any processing to finish
+        const shot = window.__yckScreenshot;
+        if (shot) {
+          await shot.ready();
+        }
+
         // Show spinner state inside submit button
+        const submitBtnHtml = submitBtn.innerHTML;
         submitBtn.disabled = true;
         submitBtn.classList.remove('active');
         submitBtn.innerHTML = '<span class="spinner"></span><span>Submitting...</span>';
@@ -782,23 +985,45 @@
 
         const payload = {
           reason: selectedReason,
-          feedback_text: feedbackInput.value.slice(0, 500).trim(),
+          feedback_text: feedbackInput.value.slice(0, 10000).trim(),
           timestamp: new Date().toISOString()
         };
 
+        const screenshotPayload = shot ? shot.getPayload() : null;
+        if (screenshotPayload) payload.screenshot = screenshotPayload;
+
+        const send = (body) => fetch('https://yt-comment-kit-uninstall-feedback.nadirabbas.workers.dev/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
         // Silently submit in background—never notify user if fetch fails
         try {
-          const res = await fetch('https://yt-comment-kit-uninstall-feedback.nadirabbas.workers.dev/', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
+          let res = await send(payload);
+
+          if (!res.ok && payload.screenshot) {
+            if (await shot.handleRejection(res)) {
+              // The server refused the screenshot itself: stay on the form so the user can fix it or send without it
+              submitBtn.disabled = false;
+              submitBtn.classList.add('active');
+              submitBtn.innerHTML = submitBtnHtml;
+              return;
+            }
+            // Any other failure (rate limit, server error): retry once without the screenshot so the text isn't lost
+            delete payload.screenshot;
+            res = await send(payload);
+          }
 
           if (res.ok) {
             incrementSubmitCount();
           }
         } catch (_) {
-          // Silently ignore network failures or CORS errors
+          // Silently ignore network failures or CORS errors. If a screenshot was attached, retry once without it.
+          if (payload.screenshot) {
+            delete payload.screenshot;
+            try { await send(payload); } catch (_) { }
+          }
         }
 
         // Seamless transition to success view
